@@ -33,4 +33,4 @@ See [Primus research](docs/PRIMUS_RESEARCH.md), [SDK compatibility](docs/SDK_COM
 
 ## Deployment
 
-The project is Next.js/Vercel-ready in structure; no deployment has been run. Follow the safe checklist in `docs/DEPLOYMENT.md`. PostgreSQL/Prisma, account persistence, and migrations are deferred until authentication/access controls exist.
+The source is published at [github.com/nhattung99/prooflabs-primus](https://github.com/nhattung99/prooflabs-primus), and the production demo is deployed at [primus-prooflab.vercel.app](https://primus-prooflab.vercel.app). This is a local-first educational MVP: demo workflows do not execute Primus SDK calls, produce attestations, verify signatures, or submit transactions. See `docs/DEPLOYMENT.md` for deployment details and live-integration safeguards.
