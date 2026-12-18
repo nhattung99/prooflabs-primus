@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "vitest run",
+    "deploy:live": "node scripts/deploy-live.cjs",
     "attest:sample": "node --env-file=.env.local scripts/primus-attest.cjs"
   },
   "dependencies": {

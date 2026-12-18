@@ -1,8 +1,16 @@
 "use client";
 import { useAccount } from "wagmi";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function LivePanel({ back }: { back: () => void }) {
+  const [status,setStatus]=useState("Checking server setup...");
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch("/api/live",{cache:"no-store",signal:controller.signal})
+      .then(r=>r.json()).then(data=>setStatus(data.configured?"":"Live mode is not configured on this server."))
+      .catch(()=>{if(!controller.signal.aborted)setStatus("Could not check server setup. Reload to retry.")});
+    return ()=>controller.abort();
+  },[]);
   const {address} = useAccount();
   const [proof, setProof] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,9 +23,10 @@ export function LivePanel({ back }: { back: () => void }) {
     <p>No wallet signature or payment required. The address is shared with Primus.</p>
     <p>Live uses this fixed request independently of the demo draft.</p>
     <pre className="request-preview">GET https://api.coinbase.com/v2/prices/BTC-USD/spot{"\n"}$.data.amount → bitcoin_usd</pre>
+    {status && <p role="status">{status}</p>}
     <form noValidate style={{display:"flex",gap:12,flexWrap:"wrap",margin:"20px 0"}} onSubmit={async e => {
       e.preventDefault();
-      if (!address || busy) return;
+      if (!address || status || busy) return;
       setProof("");
       const form = e.currentTarget;
       const token = String(new FormData(form).get("token")).trim();
@@ -34,7 +43,7 @@ export function LivePanel({ back }: { back: () => void }) {
       finally { setBusy(false); }
     }}>
       <input className="text-input" style={{maxWidth:360}} aria-label="Operator token" type="password" name="token" required autoComplete="off" placeholder="PROOFLAB_TOKEN" disabled={busy}/>
-      <button className="button primary" disabled={busy || !address}>{busy ? "Running…" : "Generate & verify"}</button>
+      <button className="button primary" disabled={busy || !address || !!status}>{busy ? "Running…" : "Generate & verify"}</button>
     </form>
     <p>Use the private operator token only. Never enter your Primus app secret here.</p>
     {proof && <button type="button" className="button secondary" onClick={()=>{

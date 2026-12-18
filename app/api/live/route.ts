@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { isAddress, zeroAddress } from "viem";
 import { timingSafeEqual } from "node:crypto";
 import { PrimusCoreTLS } from "@primuslabs/zktls-core-sdk";
@@ -7,6 +8,15 @@ export const runtime = "nodejs";
 export const maxDuration = 180;
 let busy = false;
 let nextRun = 0;
+
+export async function GET() {
+  const dir = "node_modules/@primuslabs/zktls-core-sdk/dist/algorithm/";
+  const packaged = ["client_plugin.wasm", "client_plugin.js", "client_plugin.worker.js", "process_worker.js"]
+    .every(file => existsSync(dir + file));
+  const configured = Boolean(packaged && process.env.PRIMUS_APP_ID?.trim()
+    && process.env.PRIMUS_APP_SECRET?.trim() && (process.env.PROOFLAB_TOKEN?.trim().length || 0) >= 32);
+  return Response.json({ configured }, { headers: {"Cache-Control":"no-store"} });
+}
 
 export async function POST(req: Request) {
   const reply = (error: string, status: number) => Response.json({ error }, { status });
