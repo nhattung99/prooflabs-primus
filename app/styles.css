@@ -377,3 +377,32 @@ body .content p,body .content li,body .content label{font-size:14px}body .conten
 @media(min-width:761px){.inspector-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.inspector-actions>div{width:100%;justify-content:flex-start;flex-wrap:wrap}.inspector-actions .button{min-height:42px}.inspector-actions>span{max-width:none}}
 
 @media(min-width:761px){.dashboard-intro>div:first-child{flex:1;min-width:0}.dashboard-intro h1{font-size:clamp(36px,2.7vw,38px);max-width:650px;letter-spacing:-1.25px}}
+
+/* Keep section navigation in normal flow beneath the main header. */
+.main-area .route-tabs {position:static;margin-left:0;backdrop-filter:none}
+html {scroll-padding-top:84px}
+.request-panel .button.run-button {height:auto;min-height:46px;max-width:none;padding:12px;white-space:normal;line-height:1.4;text-overflow:clip;overflow:visible}
+.request-panel .run-button svg {flex-shrink:0}
+.inspector-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr))}
+.inspector-metrics b,.badge {white-space:nowrap}
+.template-meta {flex-wrap:wrap;gap:10px}
+.template-meta a {color:var(--orange)}
+@media(min-width:761px){
+  .sidebar-collapsed .sidebar-brand-row .brand {display:none}
+  .sidebar-collapsed .sidebar-brand-row .sidebar-collapse {display:grid;visibility:visible;opacity:1}
+  .sidebar-collapsed .topbar .topbar-toggle {display:grid;place-items:center}
+}
+
+.confirm-action {margin:auto;width:min(420px,92vw);background:#191b20;color:#fff;border:1px solid #444;border-radius:16px;padding:24px}
+.confirm-action::backdrop {background:#000a}
+.confirm-action p {margin:16px 0;line-height:1.55;color:#ccc;overflow-wrap:anywhere}
+.confirm-action>div {display:flex;gap:12px;justify-content:flex-end}
+.history-row .history-link small {display:block;overflow-wrap:anywhere;white-space:normal}
+.history-row .delete-history {position:relative;z-index:1;min-height:36px;min-width:36px}
+@media(max-width:760px) {
+  .history-row .delete-history {grid-row:2;grid-column:2;justify-self:end}
+  .history-row .history-open {grid-row:2;grid-column:3}
+}
+
+.history-row .history-link {flex:1;min-width:0}
+.confirm-action:not([open]) {display:none}

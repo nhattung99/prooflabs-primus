@@ -14,6 +14,9 @@ export function redactSensitiveJson(input: string): string {
 export function redactUrl(input: string): string {
   try {
     const url = new URL(input);
+    url.username = "";
+    url.password = "";
+    url.hash = "";
     for (const key of Array.from(url.searchParams.keys())) if (sensitive.test(key)) url.searchParams.set(key, "[REDACTED]");
     return url.toString();
   } catch { return "[INVALID URL]"; }
