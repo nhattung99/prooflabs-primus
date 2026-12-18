@@ -6,7 +6,7 @@ function run(command,args,input) {
   const windowsCLI = process.platform === "win32" && command === "vercel";
   const result = spawnSync(windowsCLI ? "cmd.exe" : command,
     windowsCLI ? ["/d","/c","vercel.cmd",...args] : args,
-    {encoding:"utf8",input,stdio:input===undefined?"inherit":"pipe"});
+    {env:{...process.env,NO_UPDATE_NOTIFIER:"1"},encoding:"utf8",input,stdio:input===undefined?"inherit":"pipe"});
   if(result.status!==0) throw Error(command+" "+args.slice(0,3).join(" ")+" failed");
 }
 async function deploy(){
