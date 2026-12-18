@@ -67,3 +67,7 @@ export function loadHistory(): RunRecord[] {
   } catch { return []; }
 }
 export function saveHistory(runs: RunRecord[]) { localStorage.setItem(HISTORY_KEY, JSON.stringify(runs.slice(0, 50))); }
+
+export function runLabel(run: Pick<RunRecord, "mode" | "status">) {
+  return run.mode === "Demo" && run.status === "success" ? "DEMO COMPLETE" : run.status.toUpperCase();
+}

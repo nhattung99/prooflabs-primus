@@ -54,3 +54,17 @@ it("passes the selected recipient to Core and rejects a different signed recipie
   now.mockReturnValue(1700000061000);
   expect((await send("0x"+"56".repeat(20))).status).toBe(422);
 });
+
+it.each(["", "   ", "x".repeat(31)+"  ", "x".repeat(32)])("reports the operator token boundary without exposing values",async value=>{
+  vi.stubEnv("PROOFLAB_TOKEN",value);
+  vi.stubEnv("PRIMUS_APP_ID","demo");
+  vi.stubEnv("PRIMUS_APP_SECRET","secret-test-value");
+  const {GET}=await import("../app/api/live/route");
+  const result=await (await GET()).json();
+  expect(result.configured).toBe(value.trim().length>=32);
+  expect(JSON.stringify(result)).not.toContain("secret-test-value");
+  if(value.trim())expect(JSON.stringify(result)).not.toContain(value.trim());
+  const response=await POST(new Request("http://localhost/api/live",{method:"POST"}));
+  expect(response.status).toBe(result.configured?401:503);
+  if(!result.configured) expect((await response.json()).error).toBe(result.issues[0]);
+});

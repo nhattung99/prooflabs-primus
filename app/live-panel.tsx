@@ -7,7 +7,7 @@ export function LivePanel({ back }: { back: () => void }) {
   useEffect(()=>{
     const controller=new AbortController();
     fetch("/api/live",{cache:"no-store",signal:controller.signal})
-      .then(r=>r.json()).then(data=>setStatus(data.configured?"":"Live mode is not configured on this server."))
+      .then(r=>r.json()).then(data=>setStatus(data.configured?"":data.issues?.join(" ") || "Live mode is not configured on this server."))
       .catch(()=>{if(!controller.signal.aborted)setStatus("Could not check server setup. Reload to retry.")});
     return ()=>controller.abort();
   },[]);

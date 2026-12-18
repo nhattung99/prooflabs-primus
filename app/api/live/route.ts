@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { liveSetup, operatorIssue } from "../../../lib/live-setup";
 import { isAddress, zeroAddress } from "viem";
 import { timingSafeEqual } from "node:crypto";
 import { PrimusCoreTLS } from "@primuslabs/zktls-core-sdk";
@@ -10,18 +10,14 @@ let busy = false;
 let nextRun = 0;
 
 export async function GET() {
-  const dir = "node_modules/@primuslabs/zktls-core-sdk/dist/algorithm/";
-  const packaged = ["client_plugin.wasm", "client_plugin.js", "client_plugin.worker.js", "process_worker.js"]
-    .every(file => existsSync(dir + file));
-  const configured = Boolean(packaged && process.env.PRIMUS_APP_ID?.trim()
-    && process.env.PRIMUS_APP_SECRET?.trim() && (process.env.PROOFLAB_TOKEN?.trim().length || 0) >= 32);
-  return Response.json({ configured }, { headers: {"Cache-Control":"no-store"} });
+  return Response.json(liveSetup(), { headers: {"Cache-Control":"no-store"} });
 }
 
 export async function POST(req: Request) {
   const reply = (error: string, status: number) => Response.json({ error }, { status });
   const token = process.env.PROOFLAB_TOKEN?.trim();
-  if (!token || token.length < 32) return reply("Live access is disabled.", 503);
+  const issue = operatorIssue();
+  if (issue) return reply(issue, 503);
   const provided = Buffer.from(req.headers.get("authorization") || "");
   const expected = Buffer.from("Bearer " + token);
   if (provided.length !== expected.length || !timingSafeEqual(provided, expected))
@@ -35,7 +31,8 @@ export async function POST(req: Request) {
   if (!recipient || !isAddress(recipient) || recipient === zeroAddress)
     return reply("Connect a wallet to select a valid recipient.", 400);
   const id = process.env.PRIMUS_APP_ID?.trim(), secret = process.env.PRIMUS_APP_SECRET?.trim();
-  if (!id || !secret) return reply("Configure Primus credentials on the server.", 503);
+  const setup = liveSetup();
+  if (!id || !secret || !setup.configured) return reply(setup.issues.join(" "), 503);
   if (busy || Date.now() < nextRun) return reply("Wait a minute before retrying.", 429);
   busy = true;
   nextRun = Date.now() + 60000;
